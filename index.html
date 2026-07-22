@@ -1,0 +1,1038 @@
+
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>主题商店</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            background: #ffffff;
+            min-height: 100vh;
+        }
+
+        .app {
+            width: 100%;
+            min-height: 100vh;
+            background: white;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 头部 */
+        .header {
+            padding: 0 16px 12px;
+            background: white;
+            border-bottom: 1px solid #f0f2f5;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        /* 标题区域 - 独立占位 */
+        .title-section {
+            padding: 24px 0 20px;
+        }
+        
+        .title {
+            font-size: 28px;
+            font-weight: 600;
+            color: #1f2a3a;
+            letter-spacing: -0.3px;
+        }
+        
+        .title-sub {
+            font-size: 14px;
+            color: #7e8c9e;
+            margin-top: 4px;
+        }
+
+        .top-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .search-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            background: #f5f7fb;
+            border-radius: 16px;
+            padding: 4px 4px 4px 20px;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+        .search-container:focus-within {
+            background: white;
+            border-color: #ff6a00;
+        }
+
+        .search-container input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 16px 8px 16px 0;
+            font-size: 16px;
+            outline: none;
+            color: #1f2a3a;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .search-container input::placeholder { color: #9aa5b5; }
+
+        .search-btn {
+            width: 52px;
+            height: 52px;
+            border: none;
+            background: transparent;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ff6a00;
+            font-size: 22px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .search-btn:hover { background: #fff2e6; }
+        .search-btn:active { background: #ffe0cc; }
+
+        .more-btn {
+            width: 52px;
+            height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #1f2a3a;
+            cursor: pointer;
+            border-radius: 16px;
+            background: #f5f7fb;
+            transition: background-color 0.2s;
+        }
+        .more-btn:hover { background: #eef0f5; }
+        .more-btn:active { background: #e0e4ec; }
+
+        /* 筛选行 - 加大间距 */
+        .filters {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+            position: relative;
+        }
+
+        .filter-item {
+            position: relative;
+            flex: 1;
+        }
+
+        .filter-trigger {
+            width: 100%;
+            background: #f5f7fb;
+            border: 1px solid #eaedf2;
+            border-radius: 16px;
+            padding: 16px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: #1f2a3a;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .filter-trigger:hover { background: #eef0f5; border-color: #d0d7e2; }
+
+        /* 重绘的下拉箭头 - SVG */
+        .arrow-icon {
+            width: 20px;
+            height: 20px;
+            fill: none;
+            stroke: #ff6a00;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: transform 0.3s;
+        }
+        .filter-trigger.active .arrow-icon {
+            transform: rotate(180deg);
+        }
+
+        /* 下拉菜单 - 带动画 */
+        .dropdown-menu {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            right: 0;
+            background: white;
+            border-radius: 16px;
+            padding: 8px;
+            z-index: 100;
+            border: 1px solid #f0f2f5;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.2s ease;
+            pointer-events: none;
+        }
+        .dropdown-menu.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .menu-item {
+            padding: 16px 16px;
+            font-size: 15px;
+            color: #1f2a3a;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background-color 0.15s;
+        }
+        .menu-item:hover { background: #fff2e6; color: #ff6a00; }
+        .menu-item:active { background: #ffe0cc; }
+        .menu-item.active {
+            background: #ff6a00;
+            color: white;
+        }
+
+        /* 进度条 */
+        .progress {
+            height: 3px;
+            background: #f0f2f5;
+            border-radius: 16px;
+            overflow: hidden;
+            margin: 8px 0 16px;
+            display: none;
+        }
+        .progress.active { display: block; }
+        .progress-bar {
+            width: 30%;
+            height: 100%;
+            background: #ff6a00;
+            animation: loading 1.2s infinite cubic-bezier(0.4, 0.0, 0.2, 1);
+        }
+        @keyframes loading { 0% { transform: translateX(-100%); } 100% { transform: translateX(400%); } }
+
+        .divider {
+            height: 1px;
+            background: #f0f2f5;
+            margin: 0;
+        }
+
+        /* 内容区域 - 全屏自适应 */
+        .content {
+            flex: 1;
+            padding: 20px 16px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            background: #ffffff;
+            scrollbar-width: thin;
+            scrollbar-color: #d0d7e2 #f5f7fb;
+        }
+        .content::-webkit-scrollbar {
+            width: 4px;
+        }
+        .content::-webkit-scrollbar-track {
+            background: #f5f7fb;
+        }
+        .content::-webkit-scrollbar-thumb {
+            background-color: #d0d7e2;
+            border-radius: 16px;
+        }
+
+        /* 网格布局 */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .grid.list-layout {
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            transition: border-color 0.2s;
+            cursor: pointer;
+            border: 1px solid #f0f2f5;
+        }
+        .card:hover { border-color: #ff6a00; }
+        .card:active { background: #fffaf5; }
+
+        /* 图片调整 - 更高一点，完整显示 */
+        .card-image {
+            width: 100%;
+            aspect-ratio: 3 / 4;  /* 更长的比例 */
+            background: #f5f7fb;
+            object-fit: cover;      /* 保证图片完整显示 */
+            display: block;
+        }
+
+        .card-info {
+            padding: 12px 10px 10px;
+        }
+
+        .card-title {
+            font-size: 13px;
+            font-weight: 500;
+            line-height: 1.4;
+            color: #1f2a3a;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            word-break: break-all;
+        }
+
+        /* 列表卡片 (铃声) */
+        .list-card {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            background: white;
+            border-radius: 16px;
+            border: 1px solid #f0f2f5;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .list-card:hover { border-color: #ff6a00; }
+        .list-card:active { background: #fffaf5; }
+
+        /* 重绘的图标 - SVG */
+        .music-icon {
+            width: 48px;
+            height: 48px;
+            background: #fff2e6;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 16px;
+            color: #ff6a00;
+        }
+        .music-icon svg {
+            width: 24px;
+            height: 24px;
+            fill: none;
+            stroke: #ff6a00;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .list-content { flex: 1; }
+        .list-title {
+            font-weight: 500;
+            margin-bottom: 4px;
+            color: #1f2a3a;
+        }
+        .list-duration {
+            font-size: 12px;
+            color: #7e8c9e;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: #9aa5b5;
+            font-size: 15px;
+            background: #fafbfc;
+            border-radius: 16px;
+        }
+
+        .loader-more {
+            text-align: center;
+            padding: 24px 0 12px;
+            color: #ff6a00;
+            font-size: 14px;
+            display: none;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+        .loader-more.show { 
+            display: block; 
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+
+        /* 弹窗 */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+            opacity: 0;
+            visibility: hidden;
+            transition: 0.2s;
+        }
+        .modal-overlay.show { opacity: 1; visibility: visible; }
+
+        .modal {
+            background: white;
+            width: 320px;
+            border-radius: 16px;
+            padding: 28px 24px;
+            text-align: center;
+            transform: scale(0.9);
+            transition: 0.2s;
+            border: 1px solid #f0f2f5;
+        }
+        .modal-overlay.show .modal { transform: scale(1); }
+
+        .modal h3 {
+            font-size: 20px;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #1f2a3a;
+        }
+        .modal p {
+            color: #5f6c80;
+            margin-bottom: 24px;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+        .modal-btn {
+            flex: 1;
+            padding: 14px 0;
+            border: none;
+            background: #f5f7fb;
+            border-radius: 16px;
+            font-weight: 500;
+            font-size: 15px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            color: #1f2a3a;
+            border: 1px solid #eaedf2;
+        }
+        .modal-btn.primary {
+            background: #ff6a00;
+            color: white;
+            border: none;
+        }
+        .modal-btn.primary:hover { background: #e65f00; }
+        .modal-btn.primary:active { background: #cc5500; }
+        .modal-btn:hover { background: #eef0f5; }
+        .modal-btn:active { background: #e0e4ec; }
+
+        /* 工具类 */
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+<div class="app" id="app">
+    <!-- 头部 -->
+    <div class="header">
+        <!-- 标题区域 - 独立于搜索栏上方 -->
+        <div class="title-section">
+            <div class="title">　　主题商店</div>
+            <div class="title-sub">　　　　i主题 / Mi主题 资源搜索</div>
+        </div>
+        
+        <div class="top-row">
+            <div class="search-container">
+                <input type="text" id="searchInput" placeholder="输入资源名称">
+                <button class="search-btn" id="searchBtn">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="more-btn" id="moreBtn">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="1"></circle>
+                    <circle cx="12" cy="5" r="1"></circle>
+                    <circle cx="12" cy="19" r="1"></circle>
+                </svg>
+            </div>
+        </div>
+
+        <!-- 筛选菜单 - 重绘箭头 -->
+        <div class="filters">
+            <div class="filter-item" id="platformFilter">
+                <div class="filter-trigger" id="platformTrigger">
+                    <span id="platformText">i主题</span>
+                    <svg class="arrow-icon" viewBox="0 0 24 24">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </div>
+                <div class="dropdown-menu" id="platformMenu">
+                    <div class="menu-item active" data-value="i主题">i主题 (vivo)</div>
+                    <div class="menu-item" data-value="Mi主题">Mi主题 (小米)</div>
+                </div>
+            </div>
+            <div class="filter-item" id="categoryFilter">
+                <div class="filter-trigger" id="categoryTrigger">
+                    <span id="categoryText">主题</span>
+                    <svg class="arrow-icon" viewBox="0 0 24 24">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </div>
+                <div class="dropdown-menu" id="categoryMenu"></div>
+            </div>
+        </div>
+
+        <!-- 加载动画 -->
+        <div class="progress" id="progress">
+            <div class="progress-bar"></div>
+        </div>
+        <div class="divider"></div>
+    </div>
+
+    <!-- 内容区域 - 全屏自适应 -->
+    <div class="content" id="content">
+        <div class="grid" id="gridContainer"></div>
+        <div class="loader-more" id="loaderMore">加载中⋯</div>
+        <div class="empty-state hidden" id="emptyState">输入关键词开始搜索</div>
+    </div>
+
+    <!-- 下载确认弹窗 -->
+    <div class="modal-overlay" id="modal">
+        <div class="modal">
+            <h3 id="modalTitle">下载提示</h3>
+            <p id="modalMsg">没有预览功能，是否进行下载？</p>
+            <div class="modal-actions">
+                <button class="modal-btn" id="modalCancel">取消</button>
+                <button class="modal-btn primary" id="modalConfirm">下载</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 教程弹窗 -->
+    <div class="modal-overlay" id="tutorialModal">
+        <div class="modal">
+            <h3>提示</h3>
+            <p style="text-align: left;">i主题为vivo iqoo机型主题资源，Mi主题为小米红米机型主题资源。不同导入方式可B站搜索教程。资源均来自官方，XT工具箱不储存任何数据，一般建议先在官方主题商店搜索，再在XT工具箱内完整名字搜索。</p>
+            <div class="modal-actions">
+                <button class="modal-btn" id="closeTutorial">关闭</button>
+                <button class="modal-btn primary" id="openBilibili">外部i主题教程</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ================= 状态管理 =================
+        let platform = 'i主题';
+        let category = '主题';
+        let keyword = '';
+        let pageIndex = 0;
+        let loading = false;
+        let hasMore = true;
+        let items = [];
+
+        // 平台对应的分类
+        const categoriesMap = {
+            'i主题': ['主题', '字体', '息屏', '动态壁纸'],
+            'Mi主题': ['主题', '字体', '息屏', '图标', '铃声']
+        };
+
+        // ================= DOM 元素 =================
+        const platformTrigger = document.getElementById('platformTrigger');
+        const platformMenu = document.getElementById('platformMenu');
+        const platformText = document.getElementById('platformText');
+        const categoryTrigger = document.getElementById('categoryTrigger');
+        const categoryMenu = document.getElementById('categoryMenu');
+        const categoryText = document.getElementById('categoryText');
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const moreBtn = document.getElementById('moreBtn');
+        const gridContainer = document.getElementById('gridContainer');
+        const progress = document.getElementById('progress');
+        const loaderMore = document.getElementById('loaderMore');
+        const emptyState = document.getElementById('emptyState');
+        const modal = document.getElementById('modal');
+        const modalCancel = document.getElementById('modalCancel');
+        const modalConfirm = document.getElementById('modalConfirm');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalMsg = document.getElementById('modalMsg');
+        const tutorialModal = document.getElementById('tutorialModal');
+        const closeTutorial = document.getElementById('closeTutorial');
+        const openBilibili = document.getElementById('openBilibili');
+
+        let currentDownload = { name: '', type: '', url: '' };
+
+        // ================= 辅助函数 =================
+        function escapeHtml(unsafe) {
+            return unsafe.replace(/[&<>"]/g, function(m) {
+                if(m === '&') return '&amp;';
+                if(m === '<') return '&lt;';
+                if(m === '>') return '&gt;';
+                if(m === '"') return '&quot;';
+                return m;
+            });
+        }
+
+        function generateUUID() {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+                const r = Math.random()*16|0, v = c === 'x' ? r : (r&0x3|0x8);
+                return v.toString(16);
+            });
+        }
+
+        // 关闭所有下拉菜单
+        function closeAllMenus() {
+            document.querySelectorAll('.dropdown-menu').forEach(m => m.classList.remove('show'));
+            document.querySelectorAll('.filter-trigger').forEach(t => t.classList.remove('active'));
+        }
+
+        // 更新分类菜单项
+        function updateCategoryMenu() {
+            const cats = categoriesMap[platform] || ['主题'];
+            if (!cats.includes(category)) category = cats[0];
+            categoryText.innerText = category;
+
+            let html = '';
+            cats.forEach(cat => {
+                const activeClass = cat === category ? 'active' : '';
+                html += `<div class="menu-item ${activeClass}" data-value="${cat}">${cat}</div>`;
+            });
+            categoryMenu.innerHTML = html;
+
+            // 给分类菜单项绑定点击
+            categoryMenu.querySelectorAll('.menu-item').forEach(item => {
+                item.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const val = item.dataset.value;
+                    if (val) {
+                        category = val;
+                        categoryText.innerText = val;
+                        categoryMenu.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+                        item.classList.add('active');
+                        closeAllMenus();
+                        resetAndSearch();
+                    }
+                });
+            });
+
+            // 更新布局 (铃声为列表)
+            const isListMode = (platform === 'Mi主题' && category === '铃声');
+            if (isListMode) gridContainer.className = 'grid list-layout';
+            else gridContainer.className = 'grid';
+        }
+
+        // 重置并搜索
+        function resetAndSearch() {
+            pageIndex = 0;
+            items = [];
+            hasMore = true;
+            renderGrid();
+            performSearch();
+        }
+
+        // 加载更多
+        function loadMore() {
+            if (!hasMore || loading) return;
+            console.log('加载更多，页码：', pageIndex + 1);
+            pageIndex++;
+            performSearch(true);
+        }
+
+        // 渲染网格
+        function renderGrid() {
+            if (items.length === 0) {
+                emptyState.classList.remove('hidden');
+                gridContainer.innerHTML = '';
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            const isListMode = (platform === 'Mi主题' && category === '铃声');
+            let html = '';
+
+            if (isListMode) {
+                items.forEach(item => {
+                    html += `
+                        <div class="list-card" data-name="${escapeHtml(item.name)}" data-url="${item.downloadUrl || ''}" data-type="${item.fileType || 'mp3'}">
+                            <div class="music-icon">
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M9 18V5l12-2v13"></path>
+                                    <circle cx="6" cy="18" r="3"></circle>
+                                    <circle cx="18" cy="16" r="3"></circle>
+                                </svg>
+                            </div>
+                            <div class="list-content">
+                                <div class="list-title">${escapeHtml(item.name)}</div>
+                                <div class="list-duration">${item.duration || '—'}</div>
+                            </div>
+                        </div>
+                    `;
+                });
+            } else {
+                items.forEach(item => {
+                    html += `
+                        <div class="card" data-name="${escapeHtml(item.name)}" data-url="${item.downloadUrl || ''}" data-type="${item.fileType || 'mtz'}">
+                            <img class="card-image" src="${item.image || ''}" loading="lazy" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'200\' height=\'267\' viewBox=\'0 0 200 267\'%3E%3Crect width=\'200\' height=\'267\' fill=\'%23f5f7fb\'/%3E%3Ctext x=\'50\' y=\'140\' fill=\'%239aa5b5\' font-size=\'14\'%3E无图%3C/text%3E%3C/svg%3E'">
+                            <div class="card-info">
+                                <div class="card-title">${escapeHtml(item.name)}</div>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+            gridContainer.innerHTML = html;
+
+            // 绑定点击事件 - 允许复制但通过user-select控制
+            document.querySelectorAll(isListMode ? '.list-card' : '.card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const name = card.dataset.name;
+                    const url = card.dataset.url;
+                    const type = card.dataset.type;
+                    if (!url) {
+                        alert('下载链接未生成');
+                        return;
+                    }
+                    currentDownload = { name, type, url };
+                    modalTitle.innerText = '下载提示';
+                    modalMsg.innerText = `是否下载“${name}”？`;
+                    modal.classList.add('show');
+                });
+            });
+        }
+
+        // ================= 核心搜索 (真实API) =================
+        async function performSearch(isLoadMore = false) {
+            if (!keyword.trim()) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            if (!isLoadMore) {
+                pageIndex = 0;
+                items = [];
+                hasMore = true;
+            }
+            if (loading) return;
+            loading = true;
+            progress.classList.add('active');
+            if (isLoadMore) loaderMore.classList.add('show');
+
+            try {
+                let data;
+                if (platform === 'i主题') {
+                    data = await searchVivo(keyword, category, pageIndex);
+                } else {
+                    data = await searchXiaomi(keyword, category, pageIndex);
+                }
+
+                if (!data.items || data.items.length === 0) {
+                    if (!isLoadMore) items = [];
+                    hasMore = false;
+                } else {
+                    if (!isLoadMore) items = data.items;
+                    else items = items.concat(data.items);
+                    hasMore = data.hasMore;
+                }
+                renderGrid();
+            } catch (error) {
+                console.error('搜索失败:', error);
+                alert(`请求失败: ${error.message}\n\n请确保网络正常，且API服务可访问。`);
+                if (!isLoadMore) items = [];
+                renderGrid();
+            } finally {
+                loading = false;
+                progress.classList.remove('active');
+                loaderMore.classList.remove('show');
+            }
+        }
+
+        // vivo API
+        async function searchVivo(keyword, cat, page) {
+            const typeMap = { '主题': '1', '字体': '4', '息屏': '7', '动态壁纸': '2' };
+            const themetype = typeMap[cat] || '1';
+            const url = 'https://stheme.vivo.com.cn/api14.do';
+            
+            const body = new URLSearchParams({
+                model: 'vivoX90A',
+                mktprdmodel: 'vivoX90A',
+                promodel: 'PD1728',
+                imei: '869704036083738',
+                appversion: '6.3.8.0',
+                appvercode: '6380',
+                e: '1234567890',
+                apppkgName: 'com.bbk.theme',
+                av: '28',
+                adrVerName: '9',
+                timestamp: Date.now().toString(),
+                pixel: '3.0',
+                cs: '0',
+                locale: 'zh_CN',
+                themetype: themetype,
+                elapsedtime: '408778567',
+                width: '1080',
+                height: '2280',
+                romVer: '4.2',
+                sysVer: 'PD1728_A_7.9.0',
+                sysromver: '9',
+                tt: themetype,
+                nightpearlResVersion: '3.1.0',
+                isShowClock: '1',
+                requestId: generateUUID(),
+                requestTime: Date.now().toString(),
+                hots: keyword,
+                pageIndex: page.toString(),
+                setId: '-1',
+                flag: '11',
+                cfrom: cat === '字体' ? '826' : (cat === '动态壁纸' ? '825' : '819')
+            });
+
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: body.toString()
+            });
+
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const text = await response.text();
+            const json = JSON.parse(text);
+
+            const items = (json.resList || []).map(r => ({
+                name: r.name,
+                image: r.thumbPath,
+                downloadUrl: `http://theme.vivo.com.cn/v3/resource/dl?packageId=${r.packageId}&category=1`,
+                fileType: 'itz'
+            }));
+            const hasMore = json.hasNext !== 0;
+            return { items, hasMore };
+        }
+
+        // 小米 API
+        async function searchXiaomi(keyword, cat, page) {
+            let typePath = 'THEME';
+            if (cat === '字体') typePath = 'FONT';
+            else if (cat === '息屏') typePath = 'AOD';
+            else if (cat === '图标') typePath = 'ICONS';
+            else if (cat === '铃声') typePath = 'RINGTONE';
+
+            const baseUrl = `https://api.zhuti.xiaomi.com/app/v9/uipages/search/${typePath}/index`;
+            const params = new URLSearchParams({
+                keywords: keyword,
+                leftPrice: '0',
+                rightPrice: '2147483647',
+                cardStart: page.toString(),
+                hasRecommend: 'false',
+                searchVersion: '1',
+                device: 'nuwa',
+                region: 'CN',
+                isGlobal: 'false',
+                system: 'miui',
+                version: '14_V816.0.8.0.UMBCNXM',
+                miuiUIVersion: 'V150',
+                alpha: 'false',
+                language: 'zh_CN',
+                capability: 'w,b,s,m,h5,a:2,v:17,vw',
+                apk: '4249',
+                devicePixel: '1440',
+                hwVersion: '1.9.0',
+                isMiuiLiteAndStoke: 'false',
+                deviceType: 'MIPHONE',
+                isMiuiLitePlus: 'false',
+                isSupportPaidWidgets: 'false',
+                isSupportLargeIcons: 'true',
+                supportVideoWallpaper: 'true',
+                isPersonalizedAdEnabled: 'false',
+                oaid: '4e45cbc8e1071633',
+                testGroup: 'main_tab_sort_g3',
+                entryType: 'thememanager',
+                xRef: 'LocalTrackId_Default',
+                xPrevRef: '',
+                aodGray: 'true'
+            });
+
+            const response = await fetch(`${baseUrl}?${params.toString()}`);
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const json = await response.json();
+            
+            const cards = json.apiData?.cards || [];
+            const products = cards[0]?.products || [];
+            
+            const items = await Promise.all(products.map(async p => {
+                let downloadUrl = '';
+                if (p.uuid) {
+                    try {
+                        downloadUrl = await getXiaomiDownloadUrl(p.uuid);
+                    } catch (e) {
+                        console.warn('获取下载链接失败', e);
+                    }
+                }
+                return {
+                    name: p.name,
+                    image: p.imageUrl,
+                    uuid: p.uuid,
+                    duration: p.playtimeDisplay,
+                    downloadUrl: downloadUrl,
+                    fileType: cat === '铃声' ? 'mp3' : 'mtz'
+                };
+            }));
+
+            const hasMore = products.length > 0;
+            return { items, hasMore };
+        }
+
+        // 小米获取真实下载链接
+        async function getXiaomiDownloadUrl(uuid) {
+            const url = `https://thm.market.xiaomi.com/thm/download/v2/${uuid}`;
+            const params = new URLSearchParams({
+                language: 'zh_CN',
+                devicePixel: '1440',
+                device: 'nuwa',
+                testGroup: 'main_tab_sort_g3',
+                region: 'CN',
+                system: 'miui',
+                capability: 'w,b,s,m,h5,a:2,v:17,vw',
+                isGlobal: 'false',
+                entryType: 'thememanager',
+                hwVersion: '1.9.0',
+                apk: '4249',
+                oaid: '4e45cbc8e1071633',
+                xRef: 'LocalTrackId_Search',
+                xPrevRef: 'LocalTrackId_Default',
+                category: 'Icon',
+                alpha: 'false',
+                version: '14_V816.0.8.0.UMBCNXM',
+                deviceType: 'MIPHONE',
+                isPersonalizedAdEnabled: 'false',
+                miuiUIVersion: 'V150'
+            });
+
+            const response = await fetch(`${url}?${params.toString()}`);
+            if (!response.ok) return '';
+            const json = await response.json();
+            return json.apiData?.downloadUrl || '';
+        }
+
+        // ================= 事件绑定 =================
+        function init() {
+            updateCategoryMenu();
+
+            // 平台菜单切换 - 添加动画类
+            platformTrigger.addEventListener('click', (e) => {
+                e.stopPropagation();
+                closeAllMenus();
+                platformMenu.classList.toggle('show');
+                platformTrigger.classList.toggle('active');
+            });
+
+            platformMenu.querySelectorAll('.menu-item').forEach(item => {
+                item.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const val = item.dataset.value;
+                    if (val) {
+                        platform = val;
+                        platformText.innerText = val;
+                        platformMenu.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+                        item.classList.add('active');
+                        closeAllMenus();
+                        updateCategoryMenu();
+                        resetAndSearch();
+                    }
+                });
+            });
+
+            // 分类菜单触发
+            categoryTrigger.addEventListener('click', (e) => {
+                e.stopPropagation();
+                closeAllMenus();
+                categoryMenu.classList.toggle('show');
+                categoryTrigger.classList.toggle('active');
+            });
+
+            // 点击其他地方关闭菜单
+            document.addEventListener('click', closeAllMenus);
+
+            // 搜索 - 只有点击按钮时才搜索
+            searchBtn.addEventListener('click', () => {
+                if (searchInput.value.trim() !== '') {
+                    keyword = searchInput.value.trim();
+                    resetAndSearch();
+                }
+            });
+
+            // 更多教程
+            moreBtn.addEventListener('click', () => {
+                tutorialModal.classList.add('show');
+            });
+
+            closeTutorial.addEventListener('click', () => tutorialModal.classList.remove('show'));
+            openBilibili.addEventListener('click', () => {
+                window.open('https://player.bilibili.com/player.html?isOutside=true&aid=743840278&bvid=BV1Fk4y1V7ve&cid=1206318322&p=1', '_blank');
+                tutorialModal.classList.remove('show');
+            });
+
+            // 弹窗关闭
+            modalCancel.addEventListener('click', () => modal.classList.remove('show'));
+            modalConfirm.addEventListener('click', () => {
+                modal.classList.remove('show');
+                if (currentDownload.url) {
+                    window.open(currentDownload.url, '_blank');
+                }
+            });
+
+            modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('show'); });
+            tutorialModal.addEventListener('click', (e) => { if (e.target === tutorialModal) tutorialModal.classList.remove('show'); });
+
+            // 初始状态只显示空状态，不自动搜索
+            emptyState.classList.remove('hidden');
+            
+            // 滚动加载 - 使用节流优化
+            let scrollTimer;
+            document.getElementById('content').addEventListener('scroll', (e) => {
+                if (scrollTimer) clearTimeout(scrollTimer);
+                scrollTimer = setTimeout(() => {
+                    const el = e.target;
+                    if (loading || !hasMore) return;
+                    // 当滚动到底部附近时加载更多（距离底部50px触发）
+                    if (el.scrollTop + el.clientHeight >= el.scrollHeight - 50) {
+                        console.log('触发加载更多');
+                        loadMore();
+                    }
+                }, 100);
+            });
+
+            // 添加键盘搜索支持（回车）
+            searchInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter' && searchInput.value.trim() !== '') {
+                    keyword = searchInput.value.trim();
+                    resetAndSearch();
+                }
+            });
+        }
+
+        init();
+    })();
+</script>
+</body>
+</html>
